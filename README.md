@@ -102,4 +102,4 @@ In Azure, **do not** manually set static DNS inside the client OS adapter proper
 * **Network Resolution:** Configured client-side DNS parameters to resolve Active Directory domain controllers across subnets.
 * **Hybrid & Cloud Readiness:** Understood the technical mapping between traditional on-premises directory services and Azure Virtual Machine IaaS deployments.
 <img width="3024" height="4032" alt="image" src="https://github.com/user-attachments/assets/8ef03a8c-2b75-4d38-be3d-475d19a314af" />
-[![Microsoft Certified: Azure Administrator Associate](https://img.shields.io/badge/Certification-AZ--104%3A%20Azure%20Administrator-blue?style=for-the-badge&logo=microsoftazure)](https://learn.microsoft.com/en-us/users/jeanbaptistesano-1124/credentials/949bb86eb2dd0977?ref=https%3A%2F%2Fwww.linkedin.com%2F)
+  

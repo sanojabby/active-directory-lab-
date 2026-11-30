@@ -56,6 +56,13 @@ The final `Get-ADUser` re-reads the directory rather than echoing the input. Tha
 matters: the first table says what the script *did*, the second says what the directory *holds* —
 department, site, enabled state included. When the two disagree, the script is lying somewhere.
 
+The same wave, seen the way the service desk sees it:
+
+![The Finance OU selected in ADUC, showing its two hire-wave accounts](../screenshots/07-aduc-finance-ou.png)
+
+*`Finance` selected in ADUC: the two new accounts on the right, the start date still in the
+description, and no account left in the default `Users` container.*
+
 ## Lessons learned
 
 - **Provision from a file the business already sends you.** A CSV from HR is a real workflow; a

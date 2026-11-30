@@ -50,7 +50,7 @@ the internet and nothing else in the lab.
 
 | Machine | Hostname | Account | Sign-in |
 | --- | --- | --- | --- |
-| `win11-01` | `WIN11-01` | `lab` / `Lab@2026!` | automatic, no prompt |
+| `win11-01` | `win11-01` | `lab` / `Lab@2026!` | automatic, no prompt |
 | `win11-02` | `WIN11-02` | `lab` / `Lab@2026!` | automatic, no prompt |
 
 Both frames are cold boots with no Windows media attached.
@@ -64,16 +64,19 @@ Both frames are cold boots with no Windows media attached.
 
 *`win11-02` does the same, from an empty desktop.*
 
-`lab` (display name *Lab User*) is a local administrator, and its password never expires:
-`Set-LocalUser -Name lab -PasswordNeverExpires $true` together with
-`net accounts /maxpwage:unlimited`. That is the local policy of a stand-alone guest; the domain
-password policy from step 9 is untouched, and these machines never see it.
+`lab` (Full Name *Lab User*) is a local, enabled account in *Administrators* on both guests, with
+the no-expiry flag set (`Set-LocalUser -Name lab -PasswordNeverExpires $true`) and the policy under
+it widened (`net accounts /maxpwage:unlimited`). That is what the guests report: `net user lab`
+gives *Account expires Never* and *Password expires Never*, and `net accounts` gives *Maximum
+password age: Unlimited*. It is the local policy of a stand-alone guest; the domain password policy
+from step 9 is untouched, and these machines never see it.
 
-Autologon is four values under `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon`:
-`AutoAdminLogon=1`, `DefaultUserName=lab`, `DefaultDomainName=<hostname>` and `DefaultPassword`,
-carried by the answer file's `AutoLogon` block, with no `AutoLogonCount` — the counter that ends
-the automatic logon once it runs out. The password sits in the registry in plain text; on a guest
-whose only network is NAT that is a trade I would take, and would not make on a domain machine.
+Autologon is four values under `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon`, and
+both guests report the same shape: `AutoAdminLogon=1`, `DefaultUserName=lab`, `DefaultDomainName`
+set to `WIN11-01` or `WIN11-02`, and `DefaultPassword` holding the password in plain text at its
+nine characters — with no `AutoLogonCount`, the counter that ends the automatic logon once it runs
+out. On a guest whose only network is NAT that is a trade I would take, and would not make on a
+domain machine.
 
 ## Rebuilding either one
 
@@ -113,7 +116,8 @@ VBoxManage storagectl "win11-01" --name SATA --portcount 3
 The media's file name is part of that command: step 3 points at
 `E:\autounattend-win11-02.xml`, so the file is copied under that name, and renaming it to
 `autounattend.xml` means changing the `/unattend:` path to match. For `win11-01`, set `ComputerName`
-and `DefaultDomainName` to `WIN11-01` and rename both the file and the path.
+and `DefaultDomainName` to `win11-01`, the name that guest reports, and rename both the file and
+the path.
 
 Two things cost time. The plain Windows ISO waits at *press any key to boot from CD*, and without
 that keypress the VM fell through to the disk it already had; VirtualBox's generated ISO renames

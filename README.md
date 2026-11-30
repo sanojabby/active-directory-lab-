@@ -51,7 +51,7 @@ LAN; the NAT adapter exists only so Windows Update and the evaluation licence ca
 | [`documentation/`](documentation/README.md) | One file per step, in build order, each with a screenshot and a **Lessons learned** section |
 | [`screenshots/`](screenshots/) | Uncropped full-screen captures from the guests, one per step |
 | [`scripts/`](scripts/) | The provisioning and verification scripts used in the build |
-| [`configuration/`](configuration/) | The unattended answer file for the two throwaway Windows 11 guests (step 1) |
+| [`configuration/`](configuration/) | The unattended answer file for the throwaway Windows 11 guest that needed one (step 1) |
 | [`documentation/00-scenario.md`](documentation/00-scenario.md) | The business scenario, requirements and success criteria |
 | [`documentation/appendix-original-readme.md`](documentation/appendix-original-readme.md) | The first version of this README, kept unchanged |
 

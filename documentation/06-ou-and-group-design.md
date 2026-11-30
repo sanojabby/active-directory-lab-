@@ -1,8 +1,10 @@
 # Step 6 — Organisational units and groups
 
-![The OU and group structure created by the script, listed from the directory](../screenshots/06-ou-structure.png)
+![Active Directory Users and Computers with Contoso Users expanded to its four departments](../screenshots/06-aduc-ou-structure.png)
 
-*Nine OUs and six groups, created idempotently by `scripts/Initialize-ContosoAD.ps1`.*
+*The structure as it appears in ADUC: nine OUs under `contoso.com`, `Contoso Users` expanded to the
+four departments, and the descriptions the script writes. This is where an administrator checks the
+structure, not in a command's output.*
 
 ## The structure
 

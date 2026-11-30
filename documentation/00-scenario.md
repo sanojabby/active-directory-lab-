@@ -1,4 +1,7 @@
-# Step 0 — The scenario this lab answers
+# The scenario this lab answers
+
+This page is the brief, not a build step: it is what every later step is measured against. The
+first capture — a machine, a network, an address — belongs to [step 1](01-lab-network.md).
 
 ## The company
 

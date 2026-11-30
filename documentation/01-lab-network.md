@@ -114,7 +114,26 @@ that keypress the VM fell through to the disk it already had; VirtualBox's gener
 that stub away, so its installer never asks. And `ComputerName` did not take — Windows named the
 guest from the BIOS serial (`SANOVM003`) — so it was renamed afterwards with
 `Rename-Computer -NewName WIN11-02 -Force`, keeping it equal to `DefaultDomainName`. That file is
-written for `WIN11-02`; rebuilding `win11-01` means changing those name values to `WIN11-01`.
+written for `WIN11-02`; to rebuild `win11-01` with it, set `ComputerName` and `DefaultDomainName`
+to `WIN11-01`, and rename the file — and the `/unattend:` path in step 3 — to match.
+
+`win11-01` was not built with this file and does not need it. VirtualBox's own unattended engine
+installed that guest, and what it wrote still sits beside the disk in `~/VirtualBox VMs/win11-01/`:
+`Unattended-<uuid>-autounattend.xml`, whose `ComputerName` is `win11-01` and whose `AutoLogon` is
+`lab`, a `VBOXPOST.CMD` it runs at first logon to install Guest Additions, and the `-aux-iso.viso`
+that the setup accepted — the install `win11-02` did not get, hence its hand-written file. So
+rebuilding `win11-01` is the ordinary path: make the VM, hand it the Windows media, run the
+unattended install with the same `lab` account, and let it finish.
+
+The mechanical difference is the controller. `win11-02` has four SATA ports; `win11-01` has two,
+disk on port 0 and Guest Additions on port 1, so the `--port 2` line above is refused on it until
+the controller is grown, which needs the VM powered off:
+
+```bash
+VBoxManage storagectl "win11-01" --name SATA --portcount 3
+```
+
+`--portcount 2` puts the controller back once the media is detached.
 
 ## Lessons learned
 

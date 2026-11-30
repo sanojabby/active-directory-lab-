@@ -69,22 +69,25 @@ not make it on a domain machine.
 
 VirtualBox writes an answer file for every unattended install, and Windows 11 25H2 Setup did not
 pick it up: the install ran interactively and stopped in OOBE at *"Let's set things up for your
-work or school"*, which a keyboard cannot get past on this build. The file kept beside it,
-`autounattend-win11-02-clean.xml`, is the one that was accepted — same account, same autologon,
-plus the disk wipe and a `ComputerName` — passed to Setup explicitly rather than left for Setup to
-find:
+work or school"*, which a keyboard cannot get past on this build. The answer file kept in this
+repository is the one that was accepted — same account, same autologon, plus the disk wipe and a
+`ComputerName` — and a copy of it sits beside the generated file in the VM folder too:
 
-1. Boot the Windows 11 media with `autounattend-win11-02-clean.xml` on a second attached ISO.
+[`configuration/autounattend-win11-02.xml`](../configuration/autounattend-win11-02.xml)
+
+Setup has to be handed that file explicitly rather than left to find it:
+
+1. Put the file on a second, small ISO, attach it to the guest, then boot the Windows 11 media.
 2. *Install now → Repair your computer → Troubleshoot → Advanced options → Command Prompt*.
-3. Run `setup.exe /unattend:E:\autounattend-win11-02-clean.xml`, using the drive letter the second
-   ISO was given.
+3. Run `setup.exe /unattend:E:\autounattend-win11-02.xml`, using the drive letter that ISO was
+   given.
 
 Two things cost time. The plain Windows ISO waits at *press any key to boot from CD*, and without
 that keypress the VM fell through to the disk it already had; VirtualBox's generated ISO renames
 that stub away, so its installer never asks. And `ComputerName` did not take — Windows named the
 guest from the BIOS serial (`SANOVM003`) — so it was renamed afterwards with
-`Rename-Computer -NewName WIN11-02 -Force`, keeping it equal to `DefaultDomainName`. The clean file
-is written for `WIN11-02`; rebuilding `win11-01` means changing those name values to `WIN11-01`.
+`Rename-Computer -NewName WIN11-02 -Force`, keeping it equal to `DefaultDomainName`. That file is
+written for `WIN11-02`; rebuilding `win11-01` means changing those name values to `WIN11-01`.
 
 ## Lessons learned
 

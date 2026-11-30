@@ -6,7 +6,7 @@ inside the lab and ends with **Lessons learned** — what surprised me and what 
 | # | Step | What it answers | State |
 | --- | --- | --- | --- |
 | 0 | [The scenario](00-scenario.md) | The company, the audit finding, and the requirements the build has to meet | done |
-| 1 | [The lab: network and machines](01-lab-network.md) | Why two VMs, why an internal network, and what each adapter is for | done |
+| 1 | [The lab: network and machines](01-lab-network.md) | Why two VMs, why an internal network, what each adapter is for, and the two throwaway Windows 11 guests | done |
 | 2 | [Addressing the controller](02-controller-addressing.md) | Static IP and its own DNS before anything else is installed | done |
 | 3 | [Installing AD DS and DNS](03-installing-roles.md) | The two roles, and what RSAT is doing in the same wizard | done |
 | 4 | [Promoting a new forest](04-promoting-the-forest.md) | `contoso.com`, functional levels, DSRM, and the reboot that proves it | done |

@@ -41,6 +41,51 @@ The subnet is small on purpose. There is no router on `az104-vnet` and no DHCP s
 VirtualBox's internal network does not provide one — a detail that costs an hour if you assume it
 does (it cost me that hour in step 8).
 
+## The two throwaway clients
+
+Two more Windows 11 Pro guests, `win11-01` and `win11-02`, sit beside the domain for work that needs
+a machine it is safe to ruin: trying a sign-in flow, watching what OOBE actually does, enrolling a
+device. They are not domain members and carry no lab address — one NAT adapter each, so they reach
+the internet and nothing else in the lab.
+
+| Machine | Hostname | Account | Sign-in |
+| --- | --- | --- | --- |
+| `win11-01` | `WIN11-01` | `lab` / `Lab@2026!` | automatic, no prompt |
+| `win11-02` | `WIN11-02` | `lab` / `Lab@2026!` | automatic, no prompt |
+
+`lab` (display name *Lab User*) is a local administrator, and its password never expires:
+`Set-LocalUser -Name lab -PasswordNeverExpires $true` together with
+`net accounts /maxpwage:unlimited`. That is the local policy of a stand-alone guest; the domain
+password policy from step 9 is untouched, and these machines never see it.
+
+Autologon is the four values under `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon`:
+`AutoAdminLogon=1`, `DefaultUserName=lab`, `DefaultDomainName=<hostname>` and `DefaultPassword`,
+with `AutoLogonCount` deleted — that counter stops the automatic logon once it runs out, which
+reads as "autologon worked yesterday" and then does not. The password sits in the registry in
+plain text. On an isolated guest whose only network is NAT that is a trade I would take; I would
+not make it on a domain machine.
+
+## Rebuilding one of them
+
+VirtualBox writes an answer file for every unattended install, and Windows 11 25H2 Setup did not
+pick it up: the install ran interactively and stopped in OOBE at *"Let's set things up for your
+work or school"*, which a keyboard cannot get past on this build. The file kept beside it,
+`autounattend-win11-02-clean.xml`, is the one that was accepted — same account, same autologon,
+plus the disk wipe and a `ComputerName` — passed to Setup explicitly rather than left for Setup to
+find:
+
+1. Boot the Windows 11 media with `autounattend-win11-02-clean.xml` on a second attached ISO.
+2. *Install now → Repair your computer → Troubleshoot → Advanced options → Command Prompt*.
+3. Run `setup.exe /unattend:E:\autounattend-win11-02-clean.xml`, using the drive letter the second
+   ISO was given.
+
+Two things cost time. The plain Windows ISO waits at *press any key to boot from CD*, and without
+that keypress the VM fell through to the disk it already had; VirtualBox's generated ISO renames
+that stub away, so its installer never asks. And `ComputerName` did not take — Windows named the
+guest from the BIOS serial (`SANOVM003`) — so it was renamed afterwards with
+`Rename-Computer -NewName WIN11-02 -Force`, keeping it equal to `DefaultDomainName`. The clean file
+is written for `WIN11-02`; rebuilding `win11-01` means changing those name values to `WIN11-01`.
+
 ## Lessons learned
 
 - **Two adapters, two jobs.** One for the world, one for the domain. Mixing them — a single bridged
@@ -52,3 +97,6 @@ does (it cost me that hour in step 8).
   address the machine holds at that moment; get the address right first and the zone is right.
 - **The NAT card registers itself in DNS too** unless you tell it not to. That caused a domain join
   failure two steps later, and it is written up in step 8.
+- **A generated answer file is not a tested one.** The installer ignored the file VirtualBox wrote,
+  and the only way I found that out was watching the install ask its own questions. Passing the file
+  explicitly with `/unattend:` is what removed the doubt.

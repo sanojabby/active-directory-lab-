@@ -1,9 +1,10 @@
 # Step 9 — The two policies the audit actually asked for
 
-![The domain password policy and the linked workstation baseline GPO](../screenshots/09-gpo-baseline.png)
+![Group Policy Management with the Contoso Workstation Baseline GPO in the domain's object list](../screenshots/09-gpmc-objects.png)
 
-*A password standard on the domain object and a lock-screen timeout in a GPO linked to the
-workstation OU — the whole of requirement R5.*
+*`Group Policy Objects` in `contoso.com`: the baseline the audit asked for, enabled, next to the two
+defaults. The password policy behind it is not here — that lives on the domain object, which is the
+distinction the next section is about.*
 
 ## Two different mechanisms, deliberately
 

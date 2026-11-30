@@ -1,6 +1,6 @@
 # Step 12 — Lessons learned, and what would make this a complete skill set
 
-![The workstation baseline GPO and the domain password policy](../screenshots/09-gpo-baseline.png)
+![The workstation baseline GPO in Group Policy Management](../screenshots/09-gpmc-objects.png)
 
 *The two policies that closed the audit finding — and the point where this lab stops.*
 

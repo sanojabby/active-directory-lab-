@@ -75,9 +75,25 @@ repository is the one that was accepted — same account, same autologon, plus t
 
 [`configuration/autounattend-win11-02.xml`](../configuration/autounattend-win11-02.xml)
 
-Setup has to be handed that file explicitly rather than left to find it:
+Setup has to be handed that file explicitly rather than left to find it. Build a small ISO to carry
+it:
 
-1. Put the file on a second, small ISO, attach it to the guest, then boot the Windows 11 media.
+```bash
+mkdir -p /tmp/ua-iso
+cp configuration/autounattend-win11-02.xml /tmp/ua-iso/
+hdiutil makehybrid -o /tmp/ua.iso -iso -joliet -udf \
+  -default-volume-name UNATTEND /tmp/ua-iso
+VBoxManage storageattach "win11-02" --storagectl SATA --port 2 --device 0 \
+  --type dvddrive --medium /tmp/ua.iso
+```
+
+The name on the media is part of the interface, not a detail: step 3 points at
+`E:\autounattend-win11-02.xml`, so the file is copied under that name — renaming it to
+`autounattend.xml` means changing the `/unattend:` path to match. `hdiutil` is the macOS tool;
+`genisoimage` (or `mkisofs`) does the same job on Linux. Port 2 is the free DVD port on this
+machine's four-port SATA controller, with the Windows media on port 1.
+
+1. Boot the Windows 11 media, leaving the answer-file ISO attached.
 2. *Install now → Repair your computer → Troubleshoot → Advanced options → Command Prompt*.
 3. Run `setup.exe /unattend:E:\autounattend-win11-02.xml`, using the drive letter that ISO was
    given.

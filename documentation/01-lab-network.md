@@ -53,10 +53,16 @@ the internet and nothing else in the lab.
 | `win11-01` | `WIN11-01` | `lab` / `Lab@2026!` | automatic, no prompt |
 | `win11-02` | `WIN11-02` | `lab` / `Lab@2026!` | automatic, no prompt |
 
+![win11-01 after a cold boot, already signed in](../screenshots/01-win11-01-autologon.png)
+
+*No sign-in prompt. `win11-01` boots from its own disk straight to the desktop, and the Start menu
+names the account it signed in as: Lab User. The enrolment shortcuts from earlier work sit on this
+desktop; the guest itself is stock.*
+
 ![win11-02 after a cold boot, already signed in](../screenshots/01-win11-02-autologon.png)
 
-*No sign-in prompt. `win11-02` boots from its own disk straight to the desktop, and the Start menu
-names the account it signed in as: Lab User.*
+*The same cold boot on `win11-02`, which has nothing on its desktop yet, and the same result: no
+prompt, signed in as Lab User.*
 
 `lab` (display name *Lab User*) is a local administrator, and its password never expires:
 `Set-LocalUser -Name lab -PasswordNeverExpires $true` together with

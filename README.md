@@ -1,105 +1,63 @@
-# active-directory-lab-
-Building a Windows Server 2022 Active Directory Domain Controller and joining client workstations (VirtualBox &amp; Azure).
-# 🛡️ Active Directory Domain Services (AD DS) Infrastructure Lab
+# Active Directory lab — giving a small manufacturer a real identity backbone
 
-## 📌 Project Overview
-Designed, built, and verified an enterprise-grade identity and access management infrastructure. This project demonstrates configuring an **Active Directory Domain Controller (AD DS)** and integrated **DNS Server** on-premises via **VirtualBox**, alongside an architectural mapping to **Microsoft Azure IaaS Virtual Machines**.
+**A Windows Server 2022 domain controller, built and verified in VirtualBox, for a company that had
+been running eighty laptops on local accounts.**
 
----
+This repository is the working record of that build: the scenario it answers, the network and the
+two virtual machines, the forest and the DNS zone, the hire-wave provisioning script, the Group
+Policy that finally made the laptops behave the same way, and the delegation that lets a helpdesk
+reset a password without becoming a domain admin. Every step has one full-screen capture taken
+inside the lab, and every step ends with what it taught me.
 
-## 🏗️ Architecture Mapping: On-Premises vs. Azure Cloud
+The short version of the outcome:
 
-| Infrastructure Layer | On-Premises Setup (VirtualBox) | Microsoft Azure Cloud Equivalent |
-| :--- | :--- | :--- |
-| **Virtualization Host** | macOS (Oracle VirtualBox) | Azure Region / Hypervisor |
-| **Domain Controller** | Windows Server VM (`server`) | Azure Windows Server VM (`vm-dc-01`) |
-| **Client Workstation** | Windows Workstation (`jabby`) | Azure Windows Client VM (`vm-client-01`) |
-| **Network Interface** | VirtualBox Internal Network | Azure Virtual Network (**VNet**) |
-| **Subneting** | `10.0.1.0/24` | Azure Subnet (`snet-domain` - `10.0.1.0/24`) |
-| **IP Allocation** | Static IPv4 (`10.0.1.10`) | Static Private IP via Azure NIC (`10.0.1.10`) |
-| **Active Directory Domain**| `contoso.com` | `contoso.com` |
+| Layer | Result |
+| --- | --- |
+| Forest | `contoso.com`, single domain controller on the Windows Server VM at `10.0.1.11` |
+| DNS | AD-integrated forward and reverse zones, forwarding to the internet |
+| Identity | one account per employee, created from a CSV in one run |
+| Client | `jabby` (Windows 11 Pro) joined to the domain, Group Policy applied |
+| Policy | password, lock-screen and drive-mapping settings applied centrally |
+| Delegation | helpdesk group can reset passwords, nothing more |
 
----
+**Read the build in order: [documentation/README.md](documentation/README.md).**
+If you only read one page, read [the lessons learned](documentation/12-lessons-learned.md).
 
-## 🛠️ Step-by-Step Implementation Guide
+## The scenario in one paragraph
 
-### Phase 1: Network & Virtual Machine Provisioning
+Contoso Manufacturing has 88 staff, two sites, and two people in IT. Every laptop has a local
+account, everyone knows the shared local administrator password, files live on a NAS mapped by IP
+address, and the only DNS server is the ISP router. An audit in December asked one question the
+company could not answer: *who can still log in to what?* In January six new employees join. This
+lab builds the piece that was missing — a domain controller with its own DNS — and proves it by
+joining a real client, provisioning all six hires from one file, applying policy, and delegating
+password resets.
 
-#### 🖥️ On-Premises (VirtualBox)
-1. **Network Isolation:** Configured an isolated internal network (`10.0.1.0/24`) to enable secure communication between the server and client virtual machines.
-2. **Static IP Configuration:** Configured adapter properties (`ncpa.cpl`) on `server`:
-   * **IP Address:** `10.0.1.10`
-   * **Subnet Mask:** `255.255.255.0`
-3. **Connectivity Verification:** Executed ICMP ping tests between machines to ensure network-layer reachability.
+## The lab itself
 
-#### ☁️ Azure Cloud Mapping
-1. **Resource Group & VNet Creation:** Create a Resource Group (`rg-ad-lab`) and a Virtual Network (`vnet-ad-lab`) with address space `10.0.0.0/16`.
-2. **Deploy VMs:** Provision `vm-dc-01` (Windows Server) and `vm-client-01` into subnet `snet-domain` (`10.0.1.0/24`).
-3. **Set Static Private IP:** In Azure, IP addresses are handed out by Azure DHCP by default. To set a static IP for a Domain Controller:
-   * Navigate to **`vm-dc-01`** $\rightarrow$ **Networking** $\rightarrow$ Click the **Network Interface (NIC)**.
-   * Go to **IP configurations** $\rightarrow$ Click `ipconfig1`.
-   * Switch Assignment from **Dynamic** to **Static** and set **`10.0.1.10`**.
+| Machine | Role | Operating system | Network |
+| --- | --- | --- | --- |
+| `server` | domain controller, DNS | Windows Server 2022 (64-bit), 8 GB | `10.0.1.11` on internal network `az104-vnet`, NAT for updates |
+| `jabby` | client workstation | Windows 11 Pro (64-bit), 4 GB | `10.0.1.20` on `az104-vnet`, DNS `10.0.1.11` |
+| host | hypervisor | macOS, Oracle VirtualBox 7.2 | — |
 
----
+Both machines are VirtualBox guests on one Mac. The internal network keeps the lab off the home
+LAN; the NAT adapter exists only so Windows Update and the evaluation licence can reach Microsoft.
 
-### Phase 2: Active Directory Role Installation
+## What is in here
 
-> **Note:** Binary installation inside the Windows Server OS is identical on-premises and in Azure.
+| Path | What it holds |
+| --- | --- |
+| [`documentation/`](documentation/README.md) | One file per step, in build order, each with a screenshot and a **Lessons learned** section |
+| [`screenshots/`](screenshots/) | Uncropped full-screen captures from the guests, one per step |
+| [`scripts/`](scripts/) | The provisioning and verification scripts used in the build |
+| [`documentation/00-scenario.md`](documentation/00-scenario.md) | The business scenario, requirements and success criteria |
+| [`documentation/appendix-original-readme.md`](documentation/appendix-original-readme.md) | The first version of this README, kept unchanged |
 
-1. Launched **Server Manager** on the target Domain Controller.
-2. Initiated **Add Roles and Features Wizard**.
-3. Installed **Active Directory Domain Services (AD DS)** and **DNS Server** roles along with Remote Server Administration Tools (**RSAT**).
+## Honest status
 
----
-
-### Phase 3: Domain Controller Promotion
-
-1. Triggered the **Active Directory Domain Services Configuration Wizard** via the notification flag in Server Manager.
-2. Configured deployment operation: Selected **Add a new forest** and assigned root domain name **`contoso.com`**.
-3. Configured **Domain Controller Options**:
-   * Set functional levels to Windows Server 2016+.
-   * Enabled **Domain Name System (DNS) server** and **Global Catalog (GC)** capabilities.
-   * Specified Directory Services Restore Mode (**DSRM**) administrative password.
-4. Verified system **Prerequisite Checks** passed and initiated installation.
-5. Executed mandatory server reboot upon completion.
-
----
-
-### Phase 4: Domain Controller Verification
-
-1. Verified successful Active Directory promotion at logon screen:
-   $$\mathbf{CONTOSO}\backslash\mathbf{Administrator}$$
-2. Logged in using Active Directory Domain Admin credentials.
-3. Verified administrative tools (**ADUC**, **DNS Manager**) were fully operational in Server Manager.
-
----
-
-### Phase 5: Domain Join Configuration (Client Machine)
-
-#### 🖥️ On-Premises (VirtualBox)
-1. Logged into client machine **`jabby`**.
-2. Opened network interface properties (`ncpa.cpl`).
-3. Set **Preferred DNS Server** to **`10.0.1.10`** so `jabby` resolves `contoso.com` via `server`.
-
-#### ☁️ Azure Cloud Mapping
-In Azure, **do not** manually set static DNS inside the client OS adapter properties. Instead, configure DNS at the Virtual Network level so Azure DHCP assigns it:
-1. Go to **Virtual Networks** in Azure Portal $\rightarrow$ Select `vnet-ad-lab`.
-2. Click **DNS servers** under Settings.
-3. Change setting from *Default (Azure-provided)* to **Custom**.
-4. Enter IP address: **`10.0.1.10`** $\rightarrow$ Click **Save**.
-5. Restart the client VM (`vm-client-01`) to pull the updated DNS settings automatically.
-
-#### 🔗 Joining Domain (Both Platforms)
-1. On the client machine, open System Properties (`sysdm.cpl`).
-2. Click **Change...** $\rightarrow$ Select **Domain** $\rightarrow$ Enter **`contoso.com`**.
-3. Authenticate with Domain Admin credentials (`CONTOSO\Administrator`).
-4. Confirmed **"Welcome to the contoso.com domain"** popup and rebooted client.
-
----
-
-## 🎯 Key Takeaways & Learned Skills
-* **Identity Infrastructure:** Built an Active Directory forest, domain controller, and authoritative DNS server from scratch.
-* **Network Resolution:** Configured client-side DNS parameters to resolve Active Directory domain controllers across subnets.
-* **Hybrid & Cloud Readiness:** Understood the technical mapping between traditional on-premises directory services and Azure Virtual Machine IaaS deployments.
-<img width="3024" height="4032" alt="image" src="https://github.com/user-attachments/assets/8ef03a8c-2b75-4d38-be3d-475d19a314af" />
-  
+The forest, DNS, users, policy, delegation and the joined client are all built and verified; the
+captures in `screenshots/` are from the running machines, not mock-ups. What is *not* here: a
+second domain controller, a file server, certificate services and any Azure or hybrid identity.
+[The last page of the documentation](documentation/12-lessons-learned.md#what-this-lab-still-does-not-cover)
+lists those deliberately, with what each one would add.

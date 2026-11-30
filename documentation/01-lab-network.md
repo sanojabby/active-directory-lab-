@@ -116,8 +116,9 @@ VBoxManage storagectl "win11-01" --name SATA --portcount 3
 The media's file name is part of that command: step 3 points at
 `E:\autounattend-win11-02.xml`, so the file is copied under that name, and renaming it to
 `autounattend.xml` means changing the `/unattend:` path to match. For `win11-01`, set `ComputerName`
-and `DefaultDomainName` to `win11-01`, the name that guest reports, and rename both the file and
-the path.
+to `win11-01`, the name that guest reports, and rename both the file and the path.
+`DefaultDomainName` has to match the computer name; the original guest recorded that value as
+`WIN11-01`, and autologon does not care about the case.
 
 Two things cost time. The plain Windows ISO waits at *press any key to boot from CD*, and without
 that keypress the VM fell through to the disk it already had; VirtualBox's generated ISO renames

@@ -48,6 +48,12 @@ Get-DnsServerResourceRecord -ZoneName contoso.com -Name <hostname> -RRType A |
 ipconfig /registerdns
 ```
 
+![DNS Manager showing the contoso.com zone with one record per machine](../screenshots/05-dns-manager.png)
+
+*The zone after the cleanup: `win-rr3bn3d2pt` at `10.0.1.11`, `jabby` at `10.0.1.20`, the usual
+`_msdcs`/`_sites`/`_tcp`/`_udp` folders, and no NAT address anywhere. The missing record is the
+fix — a zone a client can trust has exactly one address per machine.*
+
 Recording it here because the symptom appears at the client, and the cause is on the server.
 
 ## Lessons learned

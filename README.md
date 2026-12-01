@@ -49,7 +49,7 @@ LAN; the NAT adapter exists only so Windows Update and the evaluation licence ca
 | Path | What it holds |
 | --- | --- |
 | [`documentation/`](documentation/README.md) | One file per step, in build order, each with a screenshot and a **Lessons learned** section |
-| [`screenshots/`](screenshots/) | Uncropped full-screen captures from the guests, one per step |
+| [`screenshots/`](screenshots/) | Uncropped full-screen captures from the guests, covering every step |
 | [`scripts/`](scripts/) | The provisioning and verification scripts used in the build |
 | [`configuration/`](configuration/) | The unattended answer file for the throwaway Windows 11 guest that needed one (step 1) |
 | [`documentation/00-scenario.md`](documentation/00-scenario.md) | The business scenario, requirements and success criteria |

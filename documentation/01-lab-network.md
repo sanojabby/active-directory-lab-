@@ -78,6 +78,15 @@ nine characters — with no `AutoLogonCount`, the counter that ends the automati
 out. On a guest whose only network is NAT that is a trade I would take, and would not make on a
 domain machine.
 
+![win11-01 account and autologon settings](../screenshots/01-win11-01-account-settings.png)
+
+*`win11-01`: the account flags, the machine policy, and the Winlogon values, read on the guest.*
+
+![win11-02 account and autologon settings](../screenshots/01-win11-02-account-settings.png)
+
+*`win11-02` answers the same three commands — including the error that proves `AutoLogonCount` is
+not there.*
+
 ## Rebuilding either one
 
 VirtualBox writes an answer file for every unattended install, and Windows 11 25H2 Setup did not
